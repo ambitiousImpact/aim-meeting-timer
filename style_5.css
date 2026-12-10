@@ -117,6 +117,57 @@ body, html {
     background-color: rgb(200, 160, 220);
 }
 
+/* the break slot on non-animal weeks */
+.trivia { background-color: rgb(72, 149, 236); }
+.hands  { background-color: rgb(245, 150, 60); }
+.emma   { background-color: rgb(232, 98, 160); }
+
+#segmentBox {
+    margin: 6px auto 0;
+    max-width: min(1100px, 90vw);
+}
+#segmentText {
+    font-size: 56px;
+    line-height: 1.15;
+    color: white;
+    margin: 6px 0 18px;
+}
+#triviaOptions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+#triviaOptions:empty { display: none; }
+.trivia-opt {
+    background: rgba(255,255,255,0.22);
+    border: 2px solid rgba(255,255,255,0.6);
+    border-radius: 14px;
+    padding: 14px 20px;
+    font-size: 30px;
+    color: white;
+    text-align: left;
+    transition: opacity 0.6s, background-color 0.6s, transform 0.6s;
+}
+.trivia-opt .letter {
+    display: inline-block;
+    min-width: 1.3em;
+    opacity: 0.75;
+}
+#segmentBox.revealed .trivia-opt { opacity: 0.35; }
+#segmentBox.revealed .trivia-opt.correct {
+    opacity: 1;
+    background: rgb(35, 215, 104);
+    border-color: white;
+    transform: scale(1.04);
+}
+#triviaFact {
+    margin-top: 16px;
+    font-size: 26px;
+    font-weight: 500;
+    color: white;
+}
+#triviaFact:empty { display: none; }
+
 /* <uniquifier>: Use a uniquifier for the class name */
 /* <weight>: Use a value from 300 to 700 */
 /* <width>: Use a value from 75 to 125 */
@@ -711,6 +762,33 @@ body.break #icon-winner span {
     15%, 30% { opacity: 1; transform: translateY(70px); }
     35%, 100% { opacity: 0; transform: translateY(0); }
 }
+
+/* Nematode slides in from the left edge, a bit above the pig */
+.peek-side {
+    left: 0;
+    bottom: 32%;
+    animation: peek-in-side 22s ease-in-out infinite 9s;
+}
+@keyframes peek-in-side {
+    0%, 10% { opacity: 0; transform: translateX(-190px); }
+    15%, 30% { opacity: 1; transform: translateX(-20px); }
+    35%, 100% { opacity: 0; transform: translateX(-190px); }
+}
+.farm-animal svg.nematode {
+    display: block;
+    width: 200px;
+    height: 57px;
+    overflow: visible;
+    filter: drop-shadow(0 2px 3px rgba(0,0,0,0.25));
+}
+.farm-animal:not(.peek-side) svg.nematode {
+    width: 46px;
+    height: 160px;
+    margin-left: 27px; /* sits where the 100px emoji was */
+}
+.peek-side .heart.h1 { right: -14px; top: -6px; }
+.peek-side .heart.h2 { right: -26px; top: 8px; }
+.peek-side .heart.h3 { right: -4px; top: -20px; }
 
 /* Floating hearts */
 .heart {

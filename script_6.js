@@ -9,6 +9,37 @@ function shuffleArray(array) {
 
 // Main -----------------------------------------------------------------------
 
+// this week's break segment -----------
+// The break slot rotates weekly: trivia, then show of hands, then over to Emma
+// (one per meeting). The animal wheel no longer comes up on its own; a URL hash
+// forces a segment: #animals, #trivia, #hands or #emma. The #nematodes and
+// #adventure joke modes are wheel jokes, so they bring the animal break back.
+// e.g. aimteammeeting.netlify.app/#emma
+const MODES = new Set(location.hash.replace(/^#/, '').toLowerCase().split(/[,+\s]+/).filter(Boolean));
+window.addEventListener('hashchange', () => location.reload());
+
+const SEGMENTS = {
+    animals: { slot: 'Animal Break',   color: 'animal' },
+    trivia:  { slot: 'AIM Trivia',     color: 'trivia', icon: 'icon-trivia' },
+    hands:   { slot: 'Show of Hands',  color: 'hands',  icon: 'icon-hands' },
+    emma:    { slot: 'Over to Emma',   color: 'emma',   icon: 'icon-emma' },
+};
+const SEGMENT_CYCLE = ['trivia', 'hands', 'emma'];
+// Whole weeks since Monday 7 Dec 2026 (the first trivia week), in local time.
+const weeksSinceStart = (() => {
+    const d = new Date();
+    const today = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+    return Math.floor((today - Date.UTC(2026, 11, 7)) / (7 * 86400000));
+})();
+const mod = (a, n) => ((a % n) + n) % n;
+const segmentKey =
+    (MODES.has('nematodes') || MODES.has('adventure') || MODES.has('animals')) ? 'animals'
+    : ['trivia', 'hands', 'emma'].find(k => MODES.has(k))
+    || SEGMENT_CYCLE[mod(weeksSinceStart, SEGMENT_CYCLE.length)];
+const segment = SEGMENTS[segmentKey];
+// Which item of its list a segment starts on this week: the number of times it has come round before.
+const segmentRound = Math.floor(weeksSinceStart / SEGMENT_CYCLE.length);
+
 // deinfe and shuffle team names ------
 
 let currentTeamIndex = 0;
@@ -16,7 +47,7 @@ let currentTeamIndex = 0;
 const teams = ["Recruitment", "Research Team", "Ops", "CEIP Program Management", "MEL", "Philanthropy" ];
 shuffleArray(teams);
 const breakIndex = 1 + Math.floor(Math.random() * (teams.length - 1));
-teams.splice(breakIndex, 0, "Animal Break");
+teams.splice(breakIndex, 0, segment.slot);
 const shuffledTeams = [...teams, "The End!"];
 
 console.log(shuffledTeams);
@@ -87,18 +118,20 @@ nextTeamButton.addEventListener('click', () => {
     animalSlideActive = false;
     stopAdventure();
     teamNameElement.classList.remove('long');
-    document.body.classList.toggle('break', team === "Animal Break");   // compact layout so everything fits
+    document.body.classList.toggle('break', team === segment.slot);   // compact layout so everything fits
     showBreakButtons('none');
+    hideSegment();
     wheelBox.style.display = 'none';
     animalGifEl.style.display = 'none';
     pauseButton.style.display = 'none';
     setPaused(false);
 
-    if (team === "Animal Break") {
+    if (team === segment.slot) {
         timerElement.style.display = 'none';
         nextTeamButton.textContent = 'Back to Work';
-        setBodyBackgroundColor('animal');
-        showWheel();
+        setBodyBackgroundColor(segment.color);
+        if (segmentKey === 'animals') showWheel();
+        else showSegment();
     } else if (team === "The End!") {
         timerElement.style.display = 'none';
         nextTeamButton.textContent = 'Start Again';
@@ -185,7 +218,7 @@ function setWeeklyPrompt(weeklyPrompt) {
 }
 
 function setBodyBackgroundColor(color) {
-    document.body.classList.remove('start', 'green', 'yellow', 'red', 'animal');
+    document.body.classList.remove('start', 'green', 'yellow', 'red', 'animal', 'trivia', 'hands', 'emma');
     document.body.classList.add(color);
 }
 
@@ -220,8 +253,7 @@ const WHEEL_COLORS = ['#f94144', '#f3722c', '#f8961e', '#f9c74f', '#90be6d', '#4
 // e.g. aimteammeeting.netlify.app/#nematodes,adventure
 //   #nematodes  every wedge on the wheel is a nematode
 //   #adventure  the winner starts a top-down adventure game instead of gifs
-const MODES = new Set(location.hash.replace(/^#/, '').toLowerCase().split(/[,+\s]+/).filter(Boolean));
-window.addEventListener('hashchange', () => location.reload());
+// (MODES is read at the top of the file.)
 const WHEEL_ANIMALS = MODES.has('nematodes')
     ? ANIMALS.map(() => ANIMALS.find(a => a.name === 'Nematode'))
     : ANIMALS;
@@ -375,6 +407,114 @@ adventurePlayAgain.addEventListener('click', () => {
 
 function stopAdventure() {
     if (window.Adventure) Adventure.stop();
+}
+
+// Trivia, show of hands, over to Emma -----------------------------------------
+// (TRIVIA, HANDS and EMMA_PROMPTS live in segments.js.)
+
+const segmentBox = document.getElementById('segmentBox');
+const segmentText = document.getElementById('segmentText');
+const triviaOptions = document.getElementById('triviaOptions');
+const triviaFact = document.getElementById('triviaFact');
+const segmentReveal = document.getElementById('segmentReveal');
+const segmentAnother = document.getElementById('segmentAnother');
+const SEGMENT_LISTS = { trivia: TRIVIA, hands: HANDS, emma: EMMA_PROMPTS };
+let segmentItem = segmentRound;   // index into this segment's list; Another moves it on
+
+function showSegment() {
+    updateTeamName(segment.slot);
+    showTeamIcon(null);
+    document.getElementById(segment.icon).classList.add('active');
+    segmentBox.style.display = 'block';
+    renderSegmentItem();
+}
+
+function renderSegmentItem() {
+    const list = SEGMENT_LISTS[segmentKey];
+    const item = list[mod(segmentItem, list.length)];
+    segmentBox.classList.remove('revealed');
+    triviaOptions.innerHTML = '';
+    triviaFact.textContent = '';
+    if (segmentKey === 'trivia') {
+        segmentText.textContent = item.q;
+        item.options.forEach((opt, i) => {
+            const el = document.createElement('div');
+            el.className = 'trivia-opt' + (i === item.answer ? ' correct' : '');
+            el.innerHTML = `<span class="letter">${'ABCD'[i]}</span>`;
+            el.append(opt);
+            triviaOptions.append(el);
+        });
+        segmentReveal.style.display = '';
+        segmentAnother.style.display = 'none';
+        segmentAnother.textContent = 'Another question';
+    } else {
+        segmentText.textContent = segmentKey === 'hands' ? `✋ ${item} ✋` : item;
+        segmentReveal.style.display = 'none';
+        segmentAnother.style.display = '';
+        segmentAnother.textContent = segmentKey === 'hands' ? 'Another question' : 'Another prompt';
+    }
+}
+
+function hideSegment() {
+    segmentBox.style.display = 'none';
+    segmentReveal.style.display = 'none';
+    segmentAnother.style.display = 'none';
+}
+
+segmentReveal.addEventListener('click', () => {
+    const item = TRIVIA[mod(segmentItem, TRIVIA.length)];
+    segmentBox.classList.add('revealed');
+    triviaFact.textContent = item.fact;
+    segmentReveal.style.display = 'none';
+    segmentAnother.style.display = '';
+});
+segmentAnother.addEventListener('click', () => {
+    segmentItem++;
+    renderSegmentItem();
+});
+
+// The nematode in the corner ---------------------------------------------------
+// No emoji does a nematode justice, so it's an SVG that wiggles. dir is the
+// way its head points: 'right' (slides in from the left edge), 'up' (pokes up
+// from the bottom) or 'down' (dangles from the top).
+function nematodeSVG(dir) {
+    const LEN = 120, AMP = 6, N = 30, FRAMES = 8;
+    const point = (t, phase) => {
+        const along = 10 + t * LEN;                                   // tail at 10, head at 130
+        const side = 20 + AMP * (0.5 + 0.5 * t) * Math.sin(t * 2.6 * Math.PI - phase);
+        return dir === 'right' ? [along, side] : dir === 'up' ? [side, 140 - along] : [side, along];
+    };
+    const phases = [];
+    for (let f = 0; f <= FRAMES; f++) phases.push((f % FRAMES) / FRAMES * 2 * Math.PI);
+    const frames = phases.map(phase => {
+        const pts = [];
+        for (let i = 0; i <= N; i++) pts.push(point(i / N, phase).map(v => v.toFixed(1)).join(' '));
+        return 'M' + pts.join(' L');
+    });
+    const eye = phases.map(phase => point(0.955, phase));
+    const anim = `<animate attributeName="d" dur="1.3s" repeatCount="indefinite" values="${frames.join(';')}"/>`;
+    const eyeAnim = ['cx', 'cy'].map((attr, k) =>
+        `<animate attributeName="${attr}" dur="1.3s" repeatCount="indefinite" values="${eye.map(p => p[k].toFixed(1)).join(';')}"/>`).join('');
+    const path = (stroke, width, extra = '') =>
+        `<path d="${frames[0]}" fill="none" stroke="${stroke}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" ${extra}>${anim}</path>`;
+    const box = dir === 'right' ? 'viewBox="0 0 140 40" width="140" height="40"' : 'viewBox="0 0 40 140" width="40" height="140"';
+    return `<svg class="nematode" ${box} xmlns="http://www.w3.org/2000/svg" aria-label="Nematode">`
+        + path('#a7865a', 11)                                          // outline
+        + path('#f6ead2', 8)                                           // see-through-ish body
+        + path('#d8b27c', 2.5, 'stroke-dasharray="5 4" opacity="0.8"') // gut
+        + `<circle cx="${eye[0][0].toFixed(1)}" cy="${eye[0][1].toFixed(1)}" r="1.8" fill="#3b2a1a">${eyeAnim}</circle>`
+        + '</svg>';
+}
+
+document.getElementById('animal-nematode').insertAdjacentHTML('afterbegin', nematodeSVG('right'));
+// #nematodes: every animal in the corners is a nematode too.
+if (MODES.has('nematodes')) {
+    document.querySelectorAll('.farm-animal').forEach(el => {
+        const pic = el.querySelector('picture');
+        if (!pic) return;
+        pic.outerHTML = nematodeSVG(el.classList.contains('peek-top') ? 'down' : 'up');
+        el.classList.add('is-nematode');
+    });
 }
 
 function getWeekNumber(d) {

@@ -49,6 +49,18 @@
                 <source srcset="https://fonts.gstatic.com/s/e/notoemoji/latest/1f4b8/512.webp" type="image/webp">
                 <img src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f4b8/512.gif" alt="Money with wings">
             </picture>
+            <picture id="icon-trivia" class="team-icon">
+                <source srcset="https://fonts.gstatic.com/s/e/notoemoji/latest/1f914/512.webp" type="image/webp">
+                <img src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f914/512.gif" alt="Thinking face">
+            </picture>
+            <picture id="icon-hands" class="team-icon">
+                <source srcset="https://fonts.gstatic.com/s/e/notoemoji/latest/1f64b/512.webp" type="image/webp">
+                <img src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f64b/512.gif" alt="Raising hand">
+            </picture>
+            <picture id="icon-emma" class="team-icon">
+                <source srcset="https://fonts.gstatic.com/s/e/notoemoji/latest/1f485/512.webp" type="image/webp">
+                <img src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f485/512.gif" alt="Nail polish">
+            </picture>
             <div id="icon-winner" class="team-icon"><span></span></div>
             <picture id="icon-end" class="team-icon">
                 <source srcset="https://fonts.gstatic.com/s/e/notoemoji/latest/1f389/512.webp" type="image/webp">
@@ -66,6 +78,12 @@
             <img id="animalImg" src="" alt="Cute animal">
             <div class="giphy-credit">Powered by GIPHY</div>
         </div>
+        <!-- trivia / show of hands / over to Emma: the break slot on non-animal weeks -->
+        <div id="segmentBox" style="display:none;">
+            <div id="segmentText"></div>
+            <div id="triviaOptions"></div>
+            <div id="triviaFact"></div>
+        </div>
         <div id="timer" class="timer"></div>
         <div id="weeklyPrompt"></div>
     </div>
@@ -77,6 +95,8 @@
         <button id="anotherGif" class="break-btn" style="display:none;">Another</button>
         <button id="adventurePlayAgain" class="break-btn" style="display:none;">Back into the village</button>
         <button id="spinAgain" class="break-btn" style="display:none;">Spin Again</button>
+        <button id="segmentReveal" class="break-btn" style="display:none;">Reveal answer</button>
+        <button id="segmentAnother" class="break-btn" style="display:none;">Another question</button>
         <button id="nextTeam">Start</button>
     </div>
     <button id="pauseTimer" title="Pause (space)" style="display:none;">&#x23F8;&#xFE0E;</button>
@@ -107,6 +127,13 @@
             <source srcset="https://fonts.gstatic.com/s/e/notoemoji/latest/1f42e/512.webp" type="image/webp">
             <img src="https://fonts.gstatic.com/s/e/notoemoji/latest/1f42e/512.gif" alt="Cow">
         </picture>
+        <span class="heart h1">&#x2764;</span>
+        <span class="heart h2">&#x2764;</span>
+        <span class="heart h3">&#x2764;</span>
+    </div>
+
+    <!-- the nematode slides in from the left; script_6.js draws it (and, in #nematodes mode, turns the others into nematodes too) -->
+    <div id="animal-nematode" class="farm-animal peek-side">
         <span class="heart h1">&#x2764;</span>
         <span class="heart h2">&#x2764;</span>
         <span class="heart h3">&#x2764;</span>
@@ -152,6 +179,7 @@
     </div>
 
     <script src="weekly_prompts_5.js"></script>
+    <script src="segments.js"></script>
     <script src="gifs.js"></script>
     <script src="adventure.js"></script>
     <script src="script_6.js"></script>
