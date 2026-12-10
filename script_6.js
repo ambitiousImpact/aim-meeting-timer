@@ -10,10 +10,10 @@ function shuffleArray(array) {
 // Main -----------------------------------------------------------------------
 
 // this week's break segment -----------
-// The break slot rotates weekly: trivia, then show of hands, then over to Emma
-// (one per meeting). The animal wheel no longer comes up on its own; a URL hash
-// forces a segment: #animals, #trivia, #hands or #emma. The #nematodes and
-// #adventure joke modes are wheel jokes, so they bring the animal break back.
+// The break slot rotates weekly: trivia, then show of hands, then over to Emma,
+// then the animal wheel (one per meeting). A URL hash forces a segment:
+// #animals, #trivia, #hands or #emma. The #nematodes and #adventure joke modes
+// are wheel jokes, so they bring the animal break up whatever the week.
 // e.g. aimteammeeting.netlify.app/#emma
 const MODES = new Set(location.hash.replace(/^#/, '').toLowerCase().split(/[,+\s]+/).filter(Boolean));
 window.addEventListener('hashchange', () => location.reload());
@@ -24,7 +24,7 @@ const SEGMENTS = {
     hands:   { slot: 'Show of Hands',  color: 'hands',  icon: 'icon-hands' },
     emma:    { slot: 'Over to Emma',   color: 'emma',   icon: 'icon-emma' },
 };
-const SEGMENT_CYCLE = ['trivia', 'hands', 'emma'];
+const SEGMENT_CYCLE = ['trivia', 'hands', 'emma', 'animals'];
 // Whole weeks since Monday 7 Dec 2026 (the first trivia week), in local time.
 const weeksSinceStart = (() => {
     const d = new Date();
