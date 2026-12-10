@@ -25,11 +25,11 @@ const SEGMENTS = {
     emma:    { slot: 'Over to Emma',   color: 'emma',   icon: 'icon-emma' },
 };
 const SEGMENT_CYCLE = ['trivia', 'hands', 'emma', 'animals'];
-// Whole weeks since Monday 7 Dec 2026 (the first trivia week), in local time.
+// Whole weeks since Monday 14 Dec 2026 (the first trivia week), in local time.
 const weeksSinceStart = (() => {
     const d = new Date();
     const today = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
-    return Math.floor((today - Date.UTC(2026, 11, 7)) / (7 * 86400000));
+    return Math.floor((today - Date.UTC(2026, 11, 14)) / (7 * 86400000));
 })();
 const mod = (a, n) => ((a % n) + n) % n;
 const segmentKey =
