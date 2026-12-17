@@ -44,7 +44,7 @@ const segmentRound = Math.floor(weeksSinceStart / SEGMENT_CYCLE.length);
 
 let currentTeamIndex = 0;
 // const teams = ["Outreach", "Vetting", "Research Team", "Ops", "Charity Entrepreneurship", "AIM Grantmaking", "AIM Research Program","AIM Effective Giving","AIM Founding To Give","Hiring/Chief of Staff Stuff"];
-const teams = ["Recruitment", "Research Team", "Ops", "CEIP Program Management", "MEL", "Philanthropy" ];
+const teams = ["Talent", "Research Team", "Ops", "CEIP Program Management", "MEL", "Philanthropy" ];
 shuffleArray(teams);
 const breakIndex = 1 + Math.floor(Math.random() * (teams.length - 1));
 teams.splice(breakIndex, 0, segment.slot);
@@ -60,7 +60,7 @@ const weeklyPromptElement = document.getElementById('weeklyPrompt');
 const nextTeamButton = document.getElementById('nextTeam');
 
 const teamIconMap = {
-    "Recruitment": "icon-recruitment",
+    "Talent": "icon-recruitment",
     "Research Team": "icon-research",
     "Ops": "icon-ops",
     "CEIP Program Management": "icon-ceip",
